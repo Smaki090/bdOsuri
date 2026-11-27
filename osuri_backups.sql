@@ -67,3 +67,28 @@ GO
 SELECT IdCategoria, Nombre FROM dbo.Categorias WHERE Nombre = 'Accesorios';
 SELECT TOP 1 IdAbono, Monto, Fecha, Observacion, IdCredito FROM dbo.Abonos ORDER BY IdAbono DESC;
 GO
+
+USE master;
+GO
+
+BACKUP DATABASE OsuriDB
+TO DISK = 'C:\Backups_Osuri\OsuriDB_Diff.bak'
+WITH DIFFERENTIAL, INIT, CHECKSUM, STATS = 10;
+GO
+
+RESTORE VERIFYONLY
+FROM DISK = 'C:\Backups_Osuri\OsuriDB_Diff.bak'
+WITH CHECKSUM;
+GO
+
+SELECT TOP 2
+    b.database_name,
+    b.type,
+    b.backup_start_date,
+    b.backup_finish_date,
+    m.physical_device_name
+FROM msdb.dbo.backupset b
+INNER JOIN msdb.dbo.backupmediafamily m ON b.media_set_id = m.media_set_id
+WHERE b.database_name = 'OsuriDB'
+ORDER BY b.backup_finish_date DESC;
+GO
