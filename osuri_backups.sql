@@ -35,3 +35,35 @@ UNION ALL SELECT 'Abonos', COUNT(*) FROM dbo.Abonos
 UNION ALL SELECT 'Mora', COUNT(*) FROM dbo.Mora
 UNION ALL SELECT 'Movimientos_Caja', COUNT(*) FROM dbo.Movimientos_Caja;
 GO
+
+USE master;
+GO
+
+BACKUP DATABASE OsuriDB
+TO DISK = 'C:\Backups_Osuri\OsuriDB_Full.bak'
+WITH INIT, CHECKSUM, STATS = 10;
+GO
+
+RESTORE VERIFYONLY
+FROM DISK = 'C:\Backups_Osuri\OsuriDB_Full.bak'
+WITH CHECKSUM;
+GO
+
+USE OsuriDB;
+GO
+
+INSERT INTO dbo.Categorias (Nombre, Descripcion)
+VALUES ('Accesorios', 'Artículos varios para el hogar');
+GO
+
+EXEC dbo.SP_RegistrarAbono
+    @Monto = 5.00,
+    @ResultadoVisita = 'Pago realizado',
+    @Observacion = 'Abono de prueba',
+    @IdCredito = 1,
+    @IdUsuario = 2;
+GO
+
+SELECT IdCategoria, Nombre FROM dbo.Categorias WHERE Nombre = 'Accesorios';
+SELECT TOP 1 IdAbono, Monto, Fecha, Observacion, IdCredito FROM dbo.Abonos ORDER BY IdAbono DESC;
+GO
