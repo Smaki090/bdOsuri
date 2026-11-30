@@ -1,9 +1,6 @@
-# bdOsuri — Sistema de Gestión Operativa y Plan de Recuperación ante Desastres (ADB901)
+OSURI (ADB901)
 
-Base de datos relacional en **Microsoft SQL Server** para **Osuri S.A. de C.V.**, orientada al control de inventario, facturación inmutable de compras, rutas de cobro, ventas al contado y al crédito, abonos, mora y liquidación diaria de caja, junto con su estrategia de respaldos, automatización y recuperación ante desastres (DRP).
-
-- **Asignatura:** Análisis y Diseño de Sistemas y Base de Datos (`ADB901`)
-- **Universidad:** Universidad Don Bosco · Ciclo II – 2026 · Grupo 04
+Base de datos relacional en **Microsoft SQL Server** para **Osuri S.A. de C.V.**, orientada al control de inventario, facturación inmutable de compras, rutas de cobro, ventas al contado y al crédito, abonos, mora y liquidación diaria de caja, junto con su estrategia de respaldos, automatización y recuperación ante desastres.
 
 ---
 
