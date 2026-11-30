@@ -4,17 +4,6 @@ Base de datos relacional en **Microsoft SQL Server** para **Osuri S.A. de C.V.**
 
 ---
 
-## Estructura del repositorio
-
-| Script | Propósito principal | Criterio cubierto |
-| :--- | :--- | :--- |
-| `Osuri.sql` | Creación de `OsuriDB` (`Modern_Spanish_CI_AS`), 19 tablas, 22 llaves foráneas, 31 restricciones `CHECK`, 10 índices no agrupados, carga semilla, 3 procedimientos almacenados (`SP_RegistrarMovimientoInventario`, `SP_RegistrarAbono`, `SP_LiquidarCajaDiaria`), disparador `TR_EvitarModificacionFactura` y suite de pruebas. | Base operativa y reglas de negocio |
-| `osuri_backups.sql` | Configuración del modelo de recuperación `SIMPLE`, verificación `DBCC CHECKDB`, generación manual de respaldos `FULL` y `DIFFERENTIAL` con `CHECKSUM`, validación con `RESTORE VERIFYONLY` y auditoría en `msdb`. | Configuración de copias de seguridad (Backup) |
-| `osuri_jobs.sql` | Creación del trabajo `Job_Respaldos_OsuriDB` en **SQL Server Agent** con nombres dinámicos por fecha/hora, política de reintentos, registro de fallos en el Visor de Eventos de Windows y programaciones periódicas. | Automatización de tareas (Jobs) |
-| `osuri_recuperacion.sql` | Flujo completo DRP: línea base de conteos y huellas `SHA-256`, respaldo predesastre `COPY_ONLY` con `CHECKSUM`, simulación destructiva (`DROP TABLE dbo.Abonos, dbo.Mora, dbo.Creditos`), restauración `WITH REPLACE, RECOVERY`, validación física/estructural/funcional y cálculo de `RPO` y `RTO`. | Simulación de recuperación ante desastres |
-
----
-
 ## Requisitos previos
 
 1. Instancia de laboratorio de **Microsoft SQL Server** (Developer / Enterprise / Standard con **SQL Server Agent** habilitado para `osuri_jobs.sql`).
