@@ -39,6 +39,9 @@ GO
 USE master;
 GO
 
+EXEC master.dbo.xp_create_subdir N'C:\Backups_Osuri';
+GO
+
 BACKUP DATABASE OsuriDB
 TO DISK = 'C:\Backups_Osuri\OsuriDB_Full.bak'
 WITH INIT, CHECKSUM, STATS = 10;
@@ -52,8 +55,11 @@ GO
 USE OsuriDB;
 GO
 
-INSERT INTO dbo.Categorias (Nombre, Descripcion)
-VALUES ('Accesorios', 'Artículos varios para el hogar');
+IF NOT EXISTS (SELECT 1 FROM dbo.Categorias WHERE Nombre = 'Accesorios')
+BEGIN
+    INSERT INTO dbo.Categorias (Nombre, Descripcion)
+    VALUES ('Accesorios', 'Artículos varios para el hogar');
+END;
 GO
 
 EXEC dbo.SP_RegistrarAbono

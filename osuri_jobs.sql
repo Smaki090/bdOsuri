@@ -2,6 +2,12 @@ USE [msdb]
 GO
 
 /****** Objeto: Job [Job_Respaldos_OsuriDB] Fecha de script: 27/11/2026 09:27:49 ******/
+IF EXISTS (SELECT 1 FROM msdb.dbo.sysjobs WHERE name = N'Job_Respaldos_OsuriDB')
+BEGIN
+    EXEC msdb.dbo.sp_delete_job @job_name = N'Job_Respaldos_OsuriDB', @delete_unused_schedule = 1;
+END
+GO
+
 BEGIN TRANSACTION
 DECLARE @ReturnCode INT
 SELECT @ReturnCode = 0
@@ -13,6 +19,7 @@ IF (@@ERROR <> 0 OR @ReturnCode <> 0) GOTO QuitWithRollback
 
 END
 
+DECLARE @OwnerLogin SYSNAME = SUSER_SNAME();
 DECLARE @jobId BINARY(16)
 EXEC @ReturnCode =  msdb.dbo.sp_add_job @job_name=N'Job_Respaldos_OsuriDB', 
 		@enabled=1, 
@@ -23,7 +30,7 @@ EXEC @ReturnCode =  msdb.dbo.sp_add_job @job_name=N'Job_Respaldos_OsuriDB',
 		@delete_level=0, 
 		@description=N'Automatización de respaldos Full (semanal) y Diferencial (diario) para OsuriDB.', 
 		@category_name=N'[Uncategorized (Local)]', 
-		@owner_login_name=N'Jav50\javie', @job_id = @jobId OUTPUT
+		@owner_login_name=@OwnerLogin, @job_id = @jobId OUTPUT
 IF (@@ERROR <> 0 OR @ReturnCode <> 0) GOTO QuitWithRollback
 /****** Objeto: Step [Paso_1_Backup_Completo] Fecha de script: 27/11/2026 09:27:50 ******/
 EXEC @ReturnCode = msdb.dbo.sp_add_jobstep @job_id=@jobId, @step_name=N'Paso_1_Backup_Completo', 
@@ -37,6 +44,7 @@ EXEC @ReturnCode = msdb.dbo.sp_add_jobstep @job_id=@jobId, @step_name=N'Paso_1_B
 		@retry_interval=5, 
 		@os_run_priority=0, @subsystem=N'TSQL', 
 		@command=N'
+        EXEC master.dbo.xp_create_subdir N''C:\Backups_Osuri'';
         DECLARE @Fecha VARCHAR(20) = FORMAT(GETDATE(), ''yyyyMMdd_HHmm'');
         DECLARE @Ruta NVARCHAR(255) = N''C:\Backups_Osuri\OsuriDB_FULL_'' + @Fecha + N''.bak'';
         BACKUP DATABASE [OsuriDB] TO DISK = @Ruta WITH FORMAT, INIT, NAME = N''OsuriDB-Full Database Backup'', STATS = 10;
@@ -56,6 +64,7 @@ EXEC @ReturnCode = msdb.dbo.sp_add_jobstep @job_id=@jobId, @step_name=N'Paso_2_B
 		@retry_interval=5, 
 		@os_run_priority=0, @subsystem=N'TSQL', 
 		@command=N'
+        EXEC master.dbo.xp_create_subdir N''C:\Backups_Osuri'';
         DECLARE @Fecha VARCHAR(20) = FORMAT(GETDATE(), ''yyyyMMdd_HHmm'');
         DECLARE @Ruta NVARCHAR(255) = N''C:\Backups_Osuri\OsuriDB_DIFF_'' + @Fecha + N''.bak'';
         BACKUP DATABASE [OsuriDB] TO DISK = @Ruta WITH DIFFERENTIAL, INIT, NAME = N''OsuriDB-Differential Database Backup'', STATS = 10;
